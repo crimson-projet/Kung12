@@ -1,250 +1,291 @@
-const { createCanvas, loadImage } = require("canvas");
-const fs = require("fs-extra");
-const path = require("path");
-
 module.exports = {
-  config: {
-    name: "join",
-    version: "4.3",
-    author: "Christus",
-    editor: "Camille Uchiha",
-    countDown: 5,
-    role: 2,
-    dev: true,
-    shortDescription: "Rejoindre un groupe avec catalogue visuel Canvas et contours photos personnalisés",
-    longDescription: "Liste paginée graphique des groupes avec leurs photos officielles entourées d'un cercle de couleur.",
-    category: "owner",
-    guide: { en: "{p}{n} [page|next|prev]" },
-  },
+	config: {
+		name: "join",
+		aliases: ["rejoindre"],
+		version: "2.2.0",
+		author: "Brayan Slyde",
+		role: 2,
+		countDown: 5,
+		category: "admin",
+		shortDescription: "Gérer les groupes du bot",
+		longDescription: "Afficher les groupes du bot, ajouter un utilisateur à un groupe ou à tous les groupes, et faire quitter le bot d'un groupe.",
+		guide: {
+			fr:
+				"{pn} : afficher les groupes\n" +
+				"{pn} all : ajouter l'utilisateur à tous les groupes\n" +
+				"{pn} del <numéro> : faire quitter le bot d'un groupe"
+		}
+	},
 
-  onStart: async function ({ api, event, args }) {
-    try {
-      // --- CONFIGURATION DU STYLE DES AVATARS ---
-      const avatarSize = 58;         // Taille de la photo de profil du groupe
-      const avatarBorderSize = 3;    // Épaisseur du contour de la photo (0 pour désactiver)
-      const avatarBorderColor = "#06b6d4"; // Couleur du contour (Neon Cyan)
+	onStart: async function ({ api, event, args, message }) {
 
-      const groupList = await api.getThreadList(200, null, ["INBOX"]);
-      const filteredList = groupList.filter(g => g.isGroup && g.isSubscribed);
+		const header = "💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰";
+		const line = "━━━━━━━━━━━━━━━━━━━━━━";
 
-      if (!filteredList.length) return api.sendMessage("❌ Aucun groupe trouvé.", event.threadID);
+		// ═════════════════════════════
+		// 🗑️ FAIRE QUITTER LE BOT
+		// ═════════════════════════════
+		if (args[0]?.toLowerCase() === "del") {
+			const targetNumber = parseInt(args[1]);
 
-      const pageSize = 6; 
-      const totalPages = Math.ceil(filteredList.length / pageSize);
-      if (!global.joinPage) global.joinPage = {};
-      const currentThread = event.threadID;
+			if (!args[1] || isNaN(targetNumber)) {
+				return message.reply(
+					`${header}\n${line}\n` +
+					`🥱 Numéro invalide... j'ai pas la force de deviner.\n\n` +
+					`Utilisation : join del <numéro>\n` +
+					`Exemple : join del 2\n` +
+					`${line}`
+				);
+			}
 
-      let page = 1;
-      if (args && args.length > 0) {
-        const input = args.toLowerCase();
-        if (input === "next") page = (global.joinPage[currentThread] || 1) + 1;
-        else if (input === "prev") page = (global.joinPage[currentThread] || 1) - 1;
-        else if (input.includes("/")) page = parseInt(input.split("/")) || 1;
-        else page = parseInt(input) || 1;
-      }
+			try {
+				const inbox = await api.getThreadList(100, null, ["INBOX"]);
 
-      if (page < 1) page = 1;
-      if (page > totalPages) page = totalPages;
-      global.joinPage[currentThread] = page;
+				const groupList = inbox.filter(
+					group => group.isGroup && group.isSubscribed
+				);
 
-      const startIndex = (page - 1) * pageSize;
-      const currentGroups = filteredList.slice(startIndex, startIndex + pageSize);
+				const index = targetNumber - 1;
 
-      // --- ARCHITECTURE CANVAS GENERATION ---
-      const width = 900;
-      const height = 160 + (currentGroups.length * 90); 
-      const canvas = createCanvas(width, height);
-      const ctx = canvas.getContext("2d");
+				if (index < 0 || index >= groupList.length) {
+					return message.reply(
+						`${header}\n${line}\n` +
+						`😪 Le groupe numéro ${targetNumber} n'existe pas... regarde la liste au lieu de me fatiguer.\n` +
+						`📊 Groupes disponibles : ${groupList.length}\n` +
+						`${line}`
+					);
+				}
 
-      // Background Cyber Grad
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, "#0f172a");
-      grad.addColorStop(1, "#1e1b4b");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+				const selectedGroup = groupList[index];
+				const groupName =
+					selectedGroup.name || "Groupe sans nom";
 
-      // Bordure externe néon
-      ctx.strokeStyle = "#06b6d4";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(15, 15, width - 30, height - 30);
+				await api.sendMessage(
+					`😪 Bon, on m'a dit de partir... trop la flemme de rester de toute façon. Salut.`,
+					selectedGroup.threadID
+				);
 
-      // Titre principal
-      ctx.fillStyle = "#38bdf8";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText("🤝 BOT SERVER DIRECTORY", 50, 70);
+				await api.removeUserFromGroup(
+					api.getCurrentUserID(),
+					selectedGroup.threadID
+				);
 
-      // Sous-titre pagination
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(`Page ${page} / ${totalPages}  •  Total : ${filteredList.length} groupes disponibles`, 50, 110);
+				return message.reply(
+					`${header}\n${line}\n` +
+					`💤 𝐆𝐑𝐎𝐔𝐏𝐄 𝐐𝐔𝐈𝐓𝐓𝐄́ (𝐔𝐍 𝐒𝐎𝐔𝐂𝐈 𝐄𝐍 𝐌𝐎𝐈𝐍𝐒)\n\n` +
+					`📌 Groupe : ${groupName}\n` +
+					`🔢 Numéro : ${targetNumber}\n` +
+					`${line}`
+				);
 
-      // Séparateur
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(40, 130);
-      ctx.lineTo(width - 40, 130);
-      ctx.stroke();
+			} catch (error) {
+				console.error("[JOIN DEL]", error);
 
-      // Dessin de chaque élément de groupe
-      let currentY = 190;
-      
-      for (let i = 0; i < currentGroups.length; i++) {
-        const g = currentGroups[i];
-        const itemNumber = startIndex + i + 1;
-        const nameText = g.threadName || "Groupe sans nom";
-        const membersText = `${g.participantIDs.length} membres`;
+				return message.reply(
+					`${header}\n${line}\n` +
+					`🥱 J'ai pas réussi à quitter le groupe... même partir demande trop d'efforts.\n` +
+					`${line}`
+				);
+			}
+		}
 
-        // Background bloc individuel étendu
-        ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-        ctx.fillRect(40, currentY - 45, width - 80, 76);
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.2)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(40, currentY - 45, width - 80, 76);
+		// ═════════════════════════════
+		// 🌐 AJOUTER À TOUS LES GROUPES
+		// ═════════════════════════════
+		if (args[0]?.toLowerCase() === "all") {
+			try {
+				const inbox = await api.getThreadList(100, null, ["INBOX"]);
 
-        // Index / Numéro de sélection
-        ctx.fillStyle = "#f43f5e";
-        ctx.font = "bold 26px sans-serif";
-        ctx.fillText(`${itemNumber}.`, 60, currentY + 3);
+				const groupList = inbox.filter(
+					group => group.isGroup && group.isSubscribed
+				);
 
-        // --- POSITIONNEMENT DE L'AVATAR ---
-        const avatarX = 110;
-        const avatarY = currentY - 35;
-        const centerX = avatarX + avatarSize / 2;
-        const centerY = avatarY + avatarSize / 2;
+				if (groupList.length === 0) {
+					return message.reply(
+						`${header}\n${line}\n` +
+						`💤 Aucun groupe disponible... tant mieux, rien à faire.\n` +
+						`${line}`
+					);
+				}
 
-        ctx.save();
-        // Création du masque circulaire pour l'image du groupe
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, avatarSize / 2, 0, Math.PI * 2);
-        ctx.clip();
+				let success = 0;
+				let failed = 0;
 
-        let imgLoaded = false;
-        if (g.imageSrc) {
-          try {
-            const groupImg = await loadImage(g.imageSrc);
-            ctx.drawImage(groupImg, avatarX, avatarY, avatarSize, avatarSize);
-            imgLoaded = true;
-          } catch (e) {
-            imgLoaded = false;
-          }
-        }
+				for (const group of groupList) {
+					try {
+						await api.addUserToGroup(
+							event.senderID,
+							group.threadID
+						);
 
-        if (!imgLoaded) {
-          ctx.fillStyle = "#334155";
-          ctx.fillRect(avatarX, avatarY, avatarSize, avatarSize);
-          ctx.fillStyle = "#38bdf8";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("👥", centerX, centerY + 8);
-          ctx.textAlign = "left"; 
-        }
-        ctx.restore();
+						success++;
+					} catch (error) {
+						failed++;
+					}
+				}
 
-        // --- OPTION : DESSIN DU CERCLE DE CONTOUR DE COULEUR ---
-        if (avatarBorderSize > 0) {
-          ctx.save();
-          ctx.strokeStyle = avatarBorderColor;
-          ctx.lineWidth = avatarBorderSize;
-          ctx.beginPath();
-          // Le rayon inclut la moitié de l'épaisseur du trait pour ne pas déborder
-          ctx.arc(centerX, centerY, (avatarSize / 2) + (avatarBorderSize / 2), 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
+				return message.reply(
+					`${header}\n${line}\n` +
+					`😪 𝐀𝐉𝐎𝐔𝐓 𝐆𝐋𝐎𝐁𝐀𝐋 (𝐂'𝐄́𝐓𝐀𝐈𝐓 𝐋𝐎𝐍𝐆)\n\n` +
+					`👤 Utilisateur : ${event.senderID}\n` +
+					`✅ Réussis : ${success}\n` +
+					`🥱 Refusés : ${failed}\n` +
+					`📊 Groupes traités : ${groupList.length}\n` +
+					`${line}`
+				);
 
-        // Nom du groupe (Ajusté en fonction du nouvel espace de l'avatar)
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 22px sans-serif";
-        let displayTitle = nameText;
-        const maxTextWidth = 420; 
-        
-        if (ctx.measureText(displayTitle).width > maxTextWidth) {
-          while (ctx.measureText(displayTitle + "...").width > maxTextWidth) {
-            displayTitle = displayTitle.slice(0, -1);
-          }
-          displayTitle += "...";
-        }
-        ctx.fillText(displayTitle, 195, currentY + 3);
+			} catch (error) {
+				console.error("[JOIN ALL]", error);
 
-        // Compteur de membres aligné à droite
-        ctx.fillStyle = "#10b981";
-        ctx.font = "20px sans-serif";
-        ctx.fillText(`👥 ${membersText}`, width - 230, currentY + 3);
+				return message.reply(
+					`${header}\n${line}\n` +
+					`😪 Ça a planté pendant l'ajout global... j'ai plus de batterie.\n` +
+					`${line}`
+				);
+			}
+		}
 
-        currentY += 90;
-      }
+		// ═════════════════════════════
+		// 📋 AFFICHER LES GROUPES
+		// ═════════════════════════════
+		try {
+			const inbox = await api.getThreadList(100, null, ["INBOX"]);
 
-      // --- DISK CACHE SYSTEM ---
-      const cachePath = path.join(__dirname, "cache", `join_${event.senderID}.png`);
-      fs.ensureDirSync(path.dirname(cachePath));
-      const buffer = canvas.toBuffer("image/png");
-      fs.writeFileSync(cachePath, buffer);
+			const groupList = inbox.filter(
+				group => group.isGroup && group.isSubscribed
+			);
 
-      const formMessage = {
-        body: "✉️ [ CATALOGUE DES GROUPES ]\n👉 Répondez à ce message avec le NUMÉRO du groupe pour le rejoindre.\n💡 Exemple: 3",
-        attachment: fs.createReadStream(cachePath)
-      };
+			if (groupList.length === 0) {
+				return message.reply(
+					`${header}\n${line}\n` +
+					`💤 Aucun groupe trouvé... je vais dormir.\n` +
+					`${line}`
+				);
+			}
 
-      const sentMessage = await api.sendMessage(formMessage, event.threadID);
-      
-      global.GoatBot.onReply.set(sentMessage.messageID, {
-        commandName: "join",
-        messageID: sentMessage.messageID,
-        author: event.senderID,
-        list: filteredList,
-        page,
-        pageSize,
-        cachePath
-      });
+			let msg =
+				`${header}\n` +
+				`${line}\n` +
+				`📋 𝐆𝐑𝐎𝐔𝐏𝐄𝐒 𝐃𝐈𝐒𝐏𝐎𝐍𝐈𝐁𝐋𝐄𝐒 (𝐅𝐀𝐈𝐒 𝐕𝐈𝐓𝐄)\n\n`;
 
-      setTimeout(() => {
-        if (fs.existsSync(cachePath)) fs.unlinkSync(cachePath);
-      }, 10000);
+			groupList.forEach((group, index) => {
+				const name = group.name || "Groupe sans nom";
 
-    } catch (e) {
-      console.error(e);
-      api.sendMessage("⚠️ Erreur lors de la génération visuelle du catalogue des groupes.", event.threadID);
-    }
-  },
+				const members = Array.isArray(group.participantIDs)
+					? group.participantIDs.length
+					: "?";
 
-  onReply: async function ({ api, event, Reply, args }) {
-    const { author, list, page, pageSize, cachePath } = Reply;
-    if (event.senderID !== author) return;
+				msg +=
+					`【 ${index + 1} 】 ${name}\n` +
+					`     Membres : ${members}\n\n`;
+			});
 
-    if (cachePath && fs.existsSync(cachePath)) {
-      try { fs.unlinkSync(cachePath); } catch(e){}
-    }
+			msg +=
+				`${line}\n` +
+				`↳ Réponds avec le numéro du groupe si tu veux y aller.\n` +
+				`↳ Exemple : 3\n\n` +
+				`↳ ${getCommandExample("join all")}\n` +
+				`${line}`;
 
-    const groupIndex = parseInt(args, 10);
-    if (isNaN(groupIndex) || groupIndex <= 0) {
-      return api.sendMessage("⚠️ Numéro invalide. Répondez avec un numéro de groupe valide.", event.threadID, event.messageID);
-    }
+			return message.reply(msg, (err, info) => {
+				if (err) {
+					console.error("[JOIN REPLY]", err);
+					return;
+				}
 
-    const selected = list[groupIndex - 1];
-    if (!selected) {
-      return api.sendMessage("⚠️ Ce numéro n'existe pas dans le répertoire global.", event.threadID, event.messageID);
-    }
+				global.GoatBot.onReply.set(info.messageID, {
+					commandName: this.config.name,
+					messageID: info.messageID,
+					author: event.senderID,
+					groupList: groupList.map(group => ({
+						threadID: group.threadID,
+						name: group.name || "Groupe sans nom"
+					}))
+				});
+			});
 
-    try {
-      const groupID = selected.threadID;
-      const members = await api.getThreadInfo(groupID);
+		} catch (error) {
+			console.error("[JOIN LIST]", error);
 
-      if (members.participantIDs.includes(event.senderID)) {
-        return api.sendMessage(`⚠️ Vous êtes déjà membre de 『${selected.threadName || "Groupe sans nom"}』`, event.threadID, event.messageID);
-      }
-      if (members.participantIDs.length >= 250) {
-        return api.sendMessage(`🚫 Impossible de rejoindre : 『${selected.threadName || "Groupe sans nom"}』 est complet (Limite: 250 membres).`, event.threadID, event.messageID);
-      }
+			return message.reply(
+				`${header}\n${line}\n` +
+				`🥱 Impossible de récupérer les groupes... bref, laisse tomber.\n` +
+				`${line}`
+			);
+		}
+	},
 
-      await api.addUserToGroup(event.senderID, groupID);
-      return api.sendMessage(`✅ Action réussie ! Vous avez été ajouté au groupe 『${selected.threadName || "Groupe sans nom"}』.`, event.threadID, event.messageID);
+	// ═════════════════════════════
+	// 💬 GESTION DE LA RÉPONSE
+	// ═════════════════════════════
+	onReply: async function ({ api, event, Reply, message }) {
 
-    } catch (e) {
-      console.error(e);
-      return api.sendMessage("❌ Impossible de vous ajouter automatiquement. Vérifiez que le bot est toujours administrateur dans ce groupe.", event.threadID, event.messageID);
-    }
-  }
+		const { author, groupList } = Reply;
+
+		const header = "💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰";
+		const line = "━━━━━━━━━━━━━━━━━━━━━━";
+
+		if (event.senderID !== author) {
+			return message.reply(
+				`${header}\n${line}\n` +
+				`🥱 Touche pas à ça, c'est pas ta sélection... j'ai pas envie de gérer deux personnes.\n` +
+				`${line}`
+			);
+		}
+
+		const choice = parseInt(
+			(event.body || "").trim()
+		);
+
+		if (
+			isNaN(choice) ||
+			choice < 1 ||
+			choice > groupList.length
+		) {
+			return message.reply(
+				`${header}\n${line}\n` +
+				`😪 Numéro invalide... mets un chiffre entre 1 et ${groupList.length}, fais un petit effort.\n` +
+				`${line}`
+			);
+		}
+
+		const targetGroup = groupList[choice - 1];
+		const groupName = targetGroup.name || "Groupe sans nom";
+
+		try {
+			await api.addUserToGroup(
+				event.senderID,
+				targetGroup.threadID
+			);
+
+			await message.reply(
+				`${header}\n${line}\n` +
+				`😪 𝐀𝐉𝐎𝐔𝐓 𝐑𝐄́𝐔𝐒𝐒𝐈 (𝐕𝐎𝐈𝐋𝐀̀, 𝐂'𝐄𝐒𝐓 𝐅𝐀𝐈𝐓)\n\n` +
+				`👤 Je t'ai mis dans :\n` +
+				`「 ${groupName} 」\n\n` +
+				`🔢 Groupe : ${choice}\n` +
+				`${line}`
+			);
+
+		} catch (error) {
+			console.error("[JOIN ADD]", error);
+
+			await message.reply(
+				`${header}\n${line}\n` +
+				`🥱 Impossible de t'ajouter... j'ai pas la force de forcer Facebook.\n\n` +
+				`Raisons probables :\n` +
+				`• T'es déjà dedans\n` +
+				`• Facebook bloque l'ajout\n` +
+				`• Le groupe refuse les ajouts directs\n` +
+				`• Le bot n'est plus dans le groupe\n` +
+				`${line}`
+			);
+		}
+
+		global.GoatBot.onReply.delete(Reply.messageID);
+	}
 };
 
-
+function getCommandExample(command) {
+	return `Utilise : ${command}`;
+}
