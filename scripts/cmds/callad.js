@@ -1,19 +1,25 @@
 const { getStreamsFromAttachment, log } = global.utils;
 const mediaTypes = ["photo", "png", "animated_image", "video", "audio"];
 
+function formatNagi(text) {
+	return `💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰
+━━━━━━━━━━━━━━━━━━━━━━
+${text}`;
+}
+
 module.exports = {
 	config: {
 		name: "callad",
-	version: "1.8",
+		version: "1.8",
 		author: "NTKhang",
-		editor: "Camille Uchiha 🍓",
+		editor: "Camille Uchiha 🍓 x Seishiro Nagi",
 		countDown: 5,
 		role: 0,
 		description: {
 			vi: "gửi báo cáo, gop ý, báo lỗi,... của bạn về admin bot",
 			en: "envoyer un rapport, des commentaires, un bug,... au bot d'administration",
 			fr: "Envoyer un rapport, des commentaires ou un bug aux administrateurs du bot"
-	},
+		},
 		category: "info",
 		guide: {
 			vi: " {pn} <tin nhắn>",
@@ -23,7 +29,7 @@ module.exports = {
 	},
 
 	languages: {
-	vi: {
+		vi: {
 			missingMessage: "Vui lòng nhập tin nhắn bạn muốn gửi về admin",
 			sendByGroup: "\n- Gửi từ nhóm: %1\n- Thread ID: %2",
 			sendByUser: "\n- Gửi từ người dùng",
@@ -50,40 +56,40 @@ module.exports = {
 			noAdmin: "This bot currently has no admin."
 		},
 		fr: {
-			missingMessage: `🍓━━━━━━━━🍓\n⚠️ 𝗘𝗥𝗘𝗨𝗥\nVeuillez saisir votre message à envoyer aux admins\n🍓━━━━━━━━🍓`,
-			sendByGroup: `\n📍 𝗚𝗿𝗼𝘂𝗽𝗲: %1\n🆔 𝗜𝗗: %2`,
-			sendByUser: `\n📍 𝗠𝗣: Message privé`,
-			content: `\n\n📝 𝗖𝗢𝗡𝗧𝗘𝗡𝗨:\n─────────────────\n%1\n─────────────────\n💬 Répondez à ce message pour répondre`,
-			success: `🍓━━━━━━━━🍓\n✅ 𝗘𝗡𝗩𝗢𝗬𝗘́\n\nMessage envoyé à %1 admin(s) !\n%2\n🍓━━━━━━━━🍓`,
-			failed: `🍓━━━━━━━━🍓\n❌ 𝗘́𝗖𝗛𝗘𝗖\nErreur d'envoi à %1 admin(s)\n%2\n🍓━━━━━━━━🍓`,
-			reply: `🍓━━━━━━━━🍓\n⌖ 𝗥𝗘́𝗣𝗢𝗡𝗦𝗘 𝗔𝗗𝗠𝗜𝗡 %1\n─────────────────\n%2\n─────────────────\n💬 Répondez pour continuer\n🍓━━━━━━━━🍓`,
-			replySuccess: `🍓━━━━━━━━🍓\n✅ 𝗘𝗡𝗩𝗢𝗬𝗘́\nRéponse envoyée à l'admin !\n🍓━━━━━━━━🍓`,
-			feedback: `🍓━━━━━━━━🍓\n✎ 𝗠𝗘𝗦𝗦𝗔𝗚𝗘 𝗨𝗦𝗘𝗥 %1\n- 𝗜𝗗: %2%3\n\n📝 𝗖𝗢𝗡𝗧𝗘𝗡𝗨:\n─────────────────\n%4\n─────────────────\n💬 Répondez pour répondre\n🍓━━━━━━━━🍓`,
-			replyUserSuccess: `🍓━━━━━━━━🍓\n✅ 𝗘𝗡𝗩𝗢𝗬𝗘́\nRéponse envoyée à l'utilisateur !\n🍓━━━━━━━━🍓`,
-			noAdmin: `🍓━━━━━━━━🍓\n❌ 𝗘𝗥𝗥𝗘𝗨𝗥\nAucun admin configuré pour ce bot\n🍓━━━━━━━━🍓`
+			missingMessage: formatNagi("🥱 T'as oublié d'écrire ton message... j'ai pas la force de deviner ce que tu veux dire."),
+			sendByGroup: `\n🎮 𝗚𝗿𝗼𝘂𝗽𝗲: %1\n🆔 𝗜𝗗: %2`,
+			sendByUser: `\n📱 𝗠𝗣: Message privé`,
+			content: `\n\n📝 𝗧𝗥𝗨𝗖 𝗘́𝗖𝗥𝗜𝗧:\n─────────────────\n%1\n─────────────────\n💬 Réponds à ce message si t'as vraiment l'énergie de continuer`,
+			success: formatNagi("😪 Bon, c'est envoyé à %1 admin(s)... j'ai fait mon boulot, je retourne dormir.\n%2"),
+			failed: formatNagi("🥱 Ça a foiré pour %1 admin(s)... trop la flemme de réessayer tout de suite.\n%2"),
+			reply: formatNagi("⌖ 𝗥𝗘́𝗣𝗢𝗡𝗦𝗘 𝗔𝗗𝗠𝗜𝗡 %1\n─────────────────\n%2\n─────────────────\n💬 Réponds si tu veux, moi ça me fatigue déjà"),
+			replySuccess: formatNagi("😪 Réponse envoyée à l'admin... bref, c'est fait."),
+			feedback: formatNagi("✎ 𝗠𝗘𝗦𝗦𝗔𝗚𝗘 𝗨𝗦𝗘𝗥 %1\n- 𝗜𝗗: %2%3\n\n📝 𝗧𝗥𝗨𝗖 𝗘́𝗖𝗥𝗜𝗧:\n─────────────────\n%4\n─────────────────\n💬 Réponds si t'as la force"),
+			replyUserSuccess: formatNagi("😪 Réponse envoyée au gars... ok, pause."),
+			noAdmin: formatNagi("💤 Y a même pas d'admin ici... tant mieux, moins de monde pour me casser les pieds.")
 		}
 	},
 
 	onStart: async function ({ args, message, event, usersData, threadsData, api, commandName, getLang }) {
 		const { config } = global.GoatBot;
-		
+
 		if (!args || args.length === 0) return message.reply(getLang("missingMessage"));
-		
+
 		const { senderID, threadID, isGroup } = event;
-		
+
 		if (!config.adminBot || config.adminBot.length == 0) return message.reply(getLang("noAdmin"));
-		
+
 		const senderName = await usersData.getName(senderID);
 		let groupDetails = "";
-		
+
 		if (isGroup) {
 			const threadInfo = await threadsData.get(threadID) || {};
 			groupDetails = getLang("sendByGroup", threadInfo.threadName || "Groupe sans nom", threadID);
-	} else {
+		} else {
 			groupDetails = getLang("sendByUser");
 		}
 
-		const msg = `🍓━━━━━━━━🍓\n📨 𝗔𝗣𝗣𝗘𝗟 𝗔𝗗𝗠𝗜𝗡 📨\n🍓━━━━━━━━🍓\n👤 𝗡𝗼𝗺: ${senderName}\n🆔 𝗜𝗗: ${senderID}` + groupDetails;
+		const msg = formatNagi(`📨 𝗔𝗣𝗣𝗘𝗟 𝗔𝗗𝗠𝗜𝗡 (𝗣𝗔𝗦 𝗟𝗔 𝗙𝗢𝗥𝗖𝗘)\n👤 𝗚𝗮𝗿𝘀/𝗙𝗶𝗹𝗹𝗲: ${senderName}\n🆔 𝗜𝗗: ${senderID}` + groupDetails);
 
 		const attachments = await getStreamsFromAttachment(
 			[...event.attachments, ...(event.messageReply?.attachments || [])]
@@ -104,10 +110,10 @@ module.exports = {
 			try {
 				const name = await usersData.getName(uid);
 				adminNames.push({ id: uid, name: name });
-				
+
 				const messageSend = await api.sendMessage(formMessage, uid);
 				successIDs.push(uid);
-				
+
 				global.GoatBot.onReply.set(messageSend.messageID, {
 					commandName,
 					messageID: messageSend.messageID,
@@ -118,21 +124,21 @@ module.exports = {
 			} catch (err) {
 				failedIDs.push({ adminID: uid, error: err });
 			}
-	}
+		}
 
 		let msg2 = "";
 		if (successIDs.length > 0) {
 			msg2 += getLang("success", successIDs.length,
 				adminNames.filter(item => successIDs.includes(item.id)).map(item => ` • ${item.name} (${item.id})`).join("\n")
 			);
-	}
+		}
 		if (failedIDs.length > 0) {
 			msg2 += (msg2 ? "\n" : "") + getLang("failed", failedIDs.length,
 				failedIDs.map(item => ` • ${item.adminID}`).join("\n")
 			);
 			log.err("APPEL ADMIN EN ÉCHEC", failedIDs);
-	}
-		
+		}
+
 		return message.reply({
 			body: msg2,
 			mentions: adminNames.map(item => ({ id: item.id, tag: item.name }))
@@ -157,7 +163,7 @@ module.exports = {
 				};
 
 				api.sendMessage(formMessage, threadID, (err, info) => {
-					if (err) return message.reply("Erreur lors de l'envoi : " + JSON.stringify(err));
+					if (err) return message.reply(formatNagi("🥱 Erreur d'envoi... trop la flemme de vérifier : " + JSON.stringify(err)));
 					message.reply(getLang("replyUserSuccess"));
 					global.GoatBot.onReply.set(info.messageID, {
 						commandName,
@@ -175,11 +181,11 @@ module.exports = {
 					try {
 						const threadInfo = await api.getThreadInfo(event.threadID);
 						sendByGroup = getLang("sendByGroup", threadInfo.threadName || "Groupe inconnu", event.threadID);
-					} catch(e) {
+					} catch (e) {
 						sendByGroup = getLang("sendByGroup", "Inconnu", event.threadID);
 					}
 				}
-				
+
 				const formMessage = {
 					body: getLang("feedback", senderName, event.senderID, sendByGroup, args.join(" ")),
 					mentions: [{ id: event.senderID, tag: senderName }],
@@ -187,7 +193,7 @@ module.exports = {
 				};
 
 				api.sendMessage(formMessage, threadID, (err, info) => {
-					if (err) return message.reply("Erreur lors de l'envoi : " + JSON.stringify(err));
+					if (err) return message.reply(formatNagi("🥱 Ça a pas pu partir... bref : " + JSON.stringify(err)));
 					message.reply(getLang("replySuccess"));
 					global.GoatBot.onReply.set(info.messageID, {
 						commandName,
@@ -201,6 +207,7 @@ module.exports = {
 			}
 			default:
 				break;
-	}
+		}
 	}
 };
+						
