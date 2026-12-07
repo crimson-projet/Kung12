@@ -86,39 +86,39 @@ module.exports = {
 
 			const adderID = event.author;
 			const adderInfo = await api.getUserInfo(adderID);
-			const adderName = adderInfo[adderID]?.name || "Un joueur anonyme";
+			const adderName = adderInfo[adderID]?.name || "Quelqu'un";
 			mentions.push({ tag: adderName, id: adderID });
 
-			// 50 répliques d'accueil style Sae Itoshi
-			const saeWelcomeQuotes = [
-				"⚽ {userNameTag} entre sur le terrain de {boxName}. Montre-moi si tu as un minimum de talent ou si tu es un autre figurant.",
-				"🧊 Un nouveau visage... {userNameTag}, n'espère pas attirer mon attention sans prouver ta valeur dans {boxName}.",
-				"⛓️ {userNameTag} vient d'arriver. {multiple} a intérêt à élever le niveau, {boxName} n'a pas besoin de poids morts.",
-				"⚽ Encore une recrue ? {userNameTag}, le terrain de {boxName} est impitoyable. Ne me fais pas perdre mon temps.",
-				"🥀 {userNameTag} intègre {boxName}. J'espère pour toi que tu n'es pas venu pour faire de la figuration.",
-				"⚽ Bienvenue dans l'arène, {userNameTag}. Ici, seules la précision et la discipline comptent.",
-				"🧊 {userNameTag} fait son entrée à {time}h ({session}). Fais en sorte que ta présence dans {boxName} serve à quelque chose.",
-				"⛓️ On accueille {userNameTag}. La médiocrité n'est pas tolérée dans {boxName}, retiens-le bien.",
-				"⚽ {userNameTag}, tu viens de mettre les pieds dans {boxName}. Ne gâche pas cette opportunité.",
-				"❌ {userNameTag} rejoint {boxName}. Fais tes preuves rapidement ou prépare-toi à dégager.",
-				"⚽ Regardons si {userNameTag} a le niveau pour jouer dans la même ligue que nous.",
-				"🧊 {userNameTag} entre dans {boxName}. Moins de paroles, plus de résultats.",
-				"⛓️ {userNameTag}, tu viens d'entrer sur le terrain. Respecte le jeu et ne ralentis pas l'équipe.",
-				"⚽ {multiple} comme {userNameTag} arrive dans {boxName}. Prouve que tu n'es pas juste du remplissage.",
-				"🥀 Un nouveau joueur : {userNameTag}. L'exigence dans {boxName} est maximale.",
-				"⚽ {userNameTag} débarque à {time}h. Montre-nous ce que tu vaux vraiment.",
-				"🧊 {userNameTag}, tu as intérêt à avoir une vision de jeu irréprochable dans {boxName}.",
-				"⛓️ {userNameTag} s'ajoute à la liste. On verra bien combien de temps tu tiendras.",
-				"⚽ Bienvenue à {userNameTag}. La complaisance est interdite ici.",
-				"❌ {userNameTag} entre sur le terrain. Sois à la hauteur ou reste sur le banc.",
-				"⚽ {userNameTag} dans {boxName}... Ne viens pas gâcher la fluidité de notre jeu.",
-				"🧊 {userNameTag}, montre-moi ton contrôle de balle et ta maturité sur ce terrain.",
-				"⛓️ L'entrée de {userNameTag} est enregistrée. Fais honneur à {boxName}.",
-				"⚽ {userNameTag} débarque à ce moment du jeu ({session}). Sois prêt à encaisser la pression.",
-				"🥀 {userNameTag} rejoint le groupe. Pas de passe-droit, seulement du mérite."
+			// Répliques d'accueil style Seishiro Nagi (flemme absolue, nonchalant, génie paresseux)
+			const nagiWelcomeQuotes = [
+				"😪 {userNameTag} vient d'arriver dans {boxName}... Quelle flemme de devoir accueillir quelqu'un.",
+				"🎮 Salut {userNameTag}. Je jouais tranquillement sur mon téléphone, fais pas trop de bruit dans {boxName}.",
+				"💤 Oh, {multiple} ({userNameTag})... Bienvenue dans {boxName}, je suppose. C'est fatiguant de parler.",
+				"⚽ {userNameTag} entre dans {boxName}. Si tu joues, essaie de ne pas me faire courir pour rien.",
+				"🥱 Il est {time}h ({session}) et je dois déjà dire bonjour à {userNameTag}... Quelle galère.",
+				"📱 Bienvenue dans {boxName}, {userNameTag}. Reo m'a dit qu'il fallait être poli, alors... voilà.",
+				"😪 Un nouveau ? {userNameTag}... J'espère que tu vas pas me donner trop de travail dans {boxName}.",
+				"💤 {userNameTag} rejoint {boxName}. Bref, installe-toi, moi je retourne dormir.",
+				"🎮 Hey {userNameTag}. {boxName} est plutôt calme, garde ton énergie, ça me fatigue rien que de te regarder.",
+				"⚽ {userNameTag} débarque à {time}h. Fais comme chez toi dans {boxName}, c'est trop d'efforts d'expliquer les règles.",
+				"🥱 Ah, {userNameTag}... Bienvenue. Faire un discours d'accueil, c'est vraiment trop relou.",
+				"😪 {multiple} comme {userNameTag} arrive dans {boxName}. J'ai la flemme de bouger, alors considère ça comme un accueil.",
+				"📱 Salut {userNameTag}. Si t'as besoin d'un truc dans {boxName}, demande à quelqu'un d'autre, j'ai pas la force.",
+				"💤 {userNameTag} entre dans le groupe... *bâille*... Bienvenue dans {boxName}.",
+				"⚽ T'as l'air motivé {userNameTag}... Rien que d'y penser, ça m'épuise. Bienvenue dans {boxName}.",
+				"🥱 Encore une notification... Ah, c'est juste {userNameTag} qui rejoint {boxName}. Salut.",
+				"😪 Bienvenue {userNameTag}. On fait le minimum syndical ici, pas besoin de se fatiguer pour rien.",
+				"🎮 {userNameTag} vient d'intégrer {boxName}. Je te souhaite la bienvenue... voilà, c'est fait, je retourne sur mon jeu.",
+				"💤 Il est {time}h ({session}), c'est pas une heure pour accueillir {userNameTag}... Enfin, bienvenue dans {boxName}.",
+				"⚽ {userNameTag} arrive dans {boxName}. Passe-moi juste le ballon si t'es fort, j'ai la flemme de dribbler.",
+				"🥱 Salut {userNameTag}. {adderName} t'a ramené ici, donc c'est lui qui gère, moi je fais une pause.",
+				"😪 {userNameTag}... Bienvenue dans {boxName}. Désolé si j'ai l'air mort, j'ai juste zéro énergie.",
+				"📱 Oh, {userNameTag} est là. Cool. Bienvenue dans {boxName}, maintenant laisse-moi finir ma partie.",
+				"💤 {userNameTag} rejoint l'équipe. Pas besoin de faire compliqué, pose-toi juste dans {boxName}.",
+				"⚽ Bienvenue dans {boxName}, {userNameTag}. Si c'est trop fatigant, je me casse."
 			];
 
-			const randomQuote = saeWelcomeQuotes[Math.floor(Math.random() * saeWelcomeQuotes.length)];
+			const randomQuote = nagiWelcomeQuotes[Math.floor(Math.random() * nagiWelcomeQuotes.length)];
 
 			const sessionName = hours <= 10 ?
 				getLang("session1") :
@@ -138,11 +138,10 @@ module.exports = {
 				.replace(/\{session\}/g, sessionName)
 				.replace(/\{adderName\}/g, adderName);
 
-			// Émoji dynamique de fin d'encadrement selon le nombre de nouveaux membres
-			const endEmoji = isMultiple ? "👥" : "👤";
+			const endEmoji = isMultiple ? "💤" : "😪";
 
-			// Encadrement strict style Sae Itoshi
-			const welcomeMessage = `━━━ ⚽ 𝗦𝗔𝗘 𝗜𝗧𝗢𝗦𝗛𝗜 ⚽ ━━━\n\n${quoteFormatted}\n\n📥 𝗥𝗲𝗰𝗿𝘂𝘁𝗲́ 𝗽𝗮𝗿: ${adderName}\n🕐 𝗛𝗲𝘂𝗿𝗲: ${hours}h (${sessionName})\n📍 𝗧𝗲𝗿𝗿𝗮𝗶𝗻: ${threadName} ${endEmoji}\n\n━━━━━━━━━━━━━━━━━━━━━━━`;
+			// Encadrement nonchalant style Seishiro Nagi
+			const welcomeMessage = `━━━ 💤 𝗦𝗘𝗜𝗦𝗛𝗜𝗥𝗢 𝗡𝗔𝗚𝗜 💤 ━━━\n\n${quoteFormatted}\n\n🥱 𝗔𝗷𝗼𝘂𝘁𝗲́ 𝗽𝗮𝗿: ${adderName}\n🕐 𝗛𝗲𝘂𝗿𝗲: ${hours}h (${sessionName})\n🎮 𝗚𝗿𝗼𝘂𝗽𝗲: ${threadName} ${endEmoji}\n\n━━━━━━━━━━━━━━━━━━━━━━━━`;
 
 			let form = {
 				body: welcomeMessage,
