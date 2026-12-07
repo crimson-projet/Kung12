@@ -1,89 +1,87 @@
 module.exports = {
 	config: {
 		name: "kick",
-	version: "1.4",
-	author: "NTKhang",
-		editor: "Camille Uchiha 🍓",
+		version: "1.4",
+		author: "CRIMSON & NAGI ÉDITION",
 		countDown: 5,
-	role: 1,
+		role: 1,
 		description: {
+			fr: "😪 Expulse un membre du groupe (sans effort)",
 			vi: "Kick thành viên khỏi box chat",
-			en: "Kick member out of chat box",
-			fr: "Expulser un membre du groupe"
+			en: "Kick member out of chat box"
 		},
 		category: "box chat",
 		guide: {
-			vi: " {pn} @tags: dùng để kick những người được tag",
-			en: " {pn} @tags: use to kick members who are tagged",
-			fr: " {pn} @tag : pour expulser les personnes taguées"
+			fr: "{pn} @tags : expulse les personnes mentionnées\n{pn} en réponse à un message : expulse son auteur",
+			vi: "   {pn} @tags: dùng để kick những người được tag",
+			en: "   {pn} @tags: use to kick members who are tagged"
 		}
 	},
 
 	langs: {
+		fr: {
+			needAdmin: "🥱 Mets-moi admin d'abord... j'ai pas le pouvoir ni la force d'expulser qui que ce soit sans ça.",
+			success: "💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰\n━━━━━━━━━━━━━━━━━━━━━━\n😪 %1 a été viré(e) du groupe... bref, c'est fait, je retourne dormir.",
+			successMultiple: "💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰\n━━━━━━━━━━━━━━━━━━━━━━\n😪 Bon, j'ai viré tout ce monde (c'était fatigant) :\n%1"
+		},
 		vi: {
-			needAdmin: "Vui lòng thêm quản trị viên cho bot trước khi sử dụng tính năng này"
-	},
-	en: {
-			needAdmin: "Please add admin for bot before using this feature"
-	},
-	fr: {
-			needAdmin: `🍓━━━━━━━━🍓\n❌ 𝗘𝗥𝗘𝗨𝗥\nLe bot doit être admin du groupe pour utiliser cette commande\n🍓━━━━━━━━🍓`,
-			needTag: `🍓━━━━━━━━🍓\n⚠️ 𝗘𝗥𝗘𝗨𝗥\nVeuillez taguer la personne à expulser\n🍓━━━━━━━━🍓`,
-			success: `🍓━━━━━━━━🍓\n✅ 𝗘𝗫𝗣𝗨𝗟𝗦𝗜𝗢𝗡\n%1 a été expulsé du groupe\n🍓━━━━━━━━🍓`,
-			successMulti: `🍓━━━━━━━━🍓\n✅ 𝗘𝗫𝗣𝗨𝗟𝗦𝗜𝗢𝗡\n%1 personne(s) ont été expulsées du groupe:\n%2\n🍓━━━━━━━━🍓`,
-			cantKick: `🍓━━━━━━━━🍓\n❌ 𝗘𝗥𝗘𝗨𝗥\nImpossible d'expulser %1\n🍓━━━━━━━━🍓`
-	}
+			needAdmin: "🥱 Thêm quản trị viên cho bot trước đi... lười thử khi không có quyền lắm."
+		},
+		en: {
+			needAdmin: "🥱 Make me admin first... too tired to kick anyone without permissions."
+		}
 	},
 
-	onStart: async function ({ message, event, args, threadsData, api, usersData, getLang }) {
+	onStart: async function ({ message, event, args, threadsData, api, getLang, usersData }) {
 		const adminIDs = await threadsData.get(event.threadID, "adminIDs");
+
 		if (!adminIDs.includes(api.getCurrentUserID()))
 			return message.reply(getLang("needAdmin"));
-		
+
 		async function kickAndCheckError(uid) {
 			try {
 				await api.removeUserFromGroup(uid, event.threadID);
-				return "OK";
+				return true;
 			}
 			catch (e) {
-				return "ERROR";
+				await message.reply(getLang("needAdmin"));
+				return false;
 			}
-	}
+		}
 
+		// kick sans argument = personne à qui on répond
 		if (!args[0]) {
 			if (!event.messageReply)
-				return message.reply(getLang("needTag"));
-			const name = await usersData.getName(event.messageReply.senderID);
-			const result = await kickAndCheckError(event.messageReply.senderID);
-			if (result === "ERROR")
-				return message.reply(getLang("cantKick", name));
-			return message.reply(getLang("success", name));
-	}
-		else {
-			const uids = Object.keys(event.mentions);
-			if (uids.length === 0)
-				return message.reply(getLang("needTag"));
-			
-			const kicked = [];
-			const failed = [];
+				return message.SyntaxError();
 
-			for (const uid of uids) {
-				const name = await usersData.getName(uid);
-				const result = await kickAndCheckError(uid);
-				if (result === "OK")
-					kicked.push(`• ${name}`);
-				else
-					failed.push(`• ${name}`);
-			}
+			const uid = event.messageReply.senderID;
+			const name = await usersData.getName(uid);
 
-			if (kicked.length > 0) {
-				if (kicked.length === 1)
-					return message.reply(getLang("success", kicked[0].replace('• ', '')));
-				else
-					return message.reply(getLang("successMulti", kicked.length, kicked.join("\n")));
+			if (await kickAndCheckError(uid)) {
+				return message.reply(getLang("success", name));
 			}
-			if (failed.length > 0)
-				return message.reply(getLang("cantKick", failed.join(", ")));
+		}
+
+		// kick avec mentions
+		const uids = Object.keys(event.mentions);
+
+		if (uids.length === 0)
+			return message.SyntaxError();
+
+		const removedNames = [];
+
+		for (const uid of uids) {
+			const name = await usersData.getName(uid);
+
+			if (await kickAndCheckError(uid)) {
+				removedNames.push(`🥱 ${name}`);
+			}
+		}
+
+		if (removedNames.length > 0) {
+			return message.reply(
+				getLang("successMultiple", removedNames.join("\n"))
+			);
 		}
 	}
 };
