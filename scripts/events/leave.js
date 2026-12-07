@@ -5,7 +5,7 @@ module.exports = {
 		name: "leave",
 		version: "1.7",
 		author: "NTKhang",
-		editor: "Camille Uchiha 🍓 x Sae Itoshi",
+		editor: "Camille Uchiha 🍓 x Seishiro Nagi",
 		category: "events"
 	},
 
@@ -33,8 +33,8 @@ module.exports = {
 			session2: "Midi",
 			session3: "Après-midi",
 			session4: "Soir",
-			leaveType1: "a fui comme un faible",
-			leaveType2: "a été expulsé comme un déchet de",
+			leaveType1: "a eu la flemme et est parti de",
+			leaveType2: "s'est fait virer sans effort de",
 			defaultLeaveMessage: `{userNameTag}`
 		}
 	},
@@ -49,7 +49,6 @@ module.exports = {
 
 			const { leftParticipantFbId } = event.logMessageData;
 			
-			// Si c'est le bot lui-même qui part/est viré, on ne fait rien
 			if (leftParticipantFbId == api.getCurrentUserID())
 				return;
 
@@ -57,75 +56,73 @@ module.exports = {
 			const threadName = threadData.threadName;
 			const userName = await usersData.getName(leftParticipantFbId);
 
-			// Détection exacte : Départ de soi-même vs Expulsion par un tiers/admin
 			const isSelfLeave = leftParticipantFbId == event.author;
 
-			// 25 phrases pour départ volontaire
+			// 25 phrases pour départ volontaire (mode Seishiro Nagi)
 			const selfLeaveQuotes = [
-				"Un médiocre de moins sur le terrain. {userNameTag} n'avait pas le niveau pour rester dans {boxName}.",
-				"Tu fuis ? Pathétique. {userNameTag} confirme juste qu'il n'a rien à faire ici.",
-				"Les faibles finissent toujours par céder à la pression. Adieu, {userNameTag}.",
-				"{userNameTag} a quitté {boxName}. Aucun regret, ton talent était invisible de toute façon.",
-				"Abandonner est la seule chose que tu sais faire correctement, {userNameTag}.",
-				"Ce terrain demande de l'excellence, pas du bricolage. Bon débarras, {userNameTag}.",
-				"Tu dégages de toi-même ? Au moins, tu connais ta place : très loin de {boxName}.",
-				"{userNameTag} s'en va à {time}h ({session}). La seule décision intelligente de ta journée.",
-				"Pas de place pour les figurants ici. Disparais, {userNameTag}.",
-				"{userNameTag} a préféré abandonner. Tu n'avais de toute façon ni la vision, ni la technique.",
-				"Ton niveau n'a jamais dépassé le niveau régional. Quitte {boxName} sans faire de bruit.",
-				"Un joueur sans ambition s'en va. La routine.",
-				"N'essaye même pas de revenir, {userNameTag}. On n'a pas de temps à perdre avec les figurants.",
-				"{userNameTag} s'est éliminé tout seul. Merci d'avoir économisé notre temps.",
-				"Si tu comptais laisser une trace dans {boxName}, c'est raté. Bon vent, {userNameTag}.",
-				"{userNameTag} fuit la compétition. Une habitude chez les faibles.",
-				"C'est donc ça ton niveau maximal ? Abandonner à {time}h ? Pitoyable.",
-				"Personne ne te retiendra, {userNameTag}. Ton absence est déjà une amélioration.",
-				"Tu es venu, tu as été inutile, tu es parti. Un parcours parfait de médiocre, {userNameTag}.",
-				"Le terrain de {boxName} devient un peu plus propre sans toi, {userNameTag}.",
-				"{userNameTag} a préféré abdiquer. Tu me répugnes.",
-				"Va jouer dans une ligue à ta hauteur : avec les amateurs.",
-				"Disparais de ma vue, {userNameTag}. Tu me fais perdre mon temps.",
-				"{userNameTag} quitte le groupe. Même pas capable de soutenir le rythme.",
-				"Un déchet de moins à gérer dans {boxName}."
+				"😪 {userNameTag} s'est barré de {boxName}. Honnêtement, je comprends, rester ici demande trop d'énergie.",
+				"💤 Oh, {userNameTag} est parti... Bref, j'ai même pas la force de le retenir.",
+				"🎮 {userNameTag} a quitté le groupe. Moins de notifications sur mon téléphone, c'est parfait.",
+				"🥱 Il est {time}h ({session}) et {userNameTag} décide déjà d'abandonner {boxName}... Quelle flemme.",
+				"📱 {userNameTag} est sorti tout seul. Au moins il m'a évité d'avoir à lui dire au revoir.",
+				"😪 Salut {userNameTag}. Partir c'est fatiguant, mais rester dans {boxName} l'était sûrement encore plus.",
+				"💤 {userNameTag} a déserté {boxName}. Pas grave, je retourne dormir.",
+				"🥱 Un membre en moins ({userNameTag}). Ça fait moins de bruit, je valide.",
+				"🎮 {userNameTag} a quitté la partie. Ragequit ou juste la flemme ? Perso, je vote pour la flemme.",
+				"😪 Bon vent {userNameTag}. Courir après les gens qui partent de {boxName}, c'est pas mon truc.",
+				"💤 {userNameTag} s'en va à {time}h. Je ferais bien pareil si j'avais pas la flemme de cliquer sur quitter.",
+				"📱 Ah, {userNameTag} n'est plus dans {boxName}. Ok. Je reprends mon jeu.",
+				"🥱 {userNameTag} a lâché l'affaire. De toute façon, faire des efforts dans {boxName} c'est épuisant.",
+				"😪 {userNameTag} s'est tiré. Réveillez-moi si quelqu'un d'intéressant revient.",
+				"💤 Bye {userNameTag}... *bâille*... Désolé, j'ai zéro énergie pour faire un discours d'adieu.",
+				"🎮 {userNameTag} a déconnecté de {boxName}. Moins de monde à gérer, c'est reposant.",
+				"🥱 {userNameTag} est parti sans rien dire. J'aime bien ce style, zéro effort inutile.",
+				"😪 Encore un qui se barre... Salut {userNameTag}, repose-toi bien loin de {boxName}.",
+				"💤 {userNameTag} quitte {boxName} à {time}h ({session}). Perso, j'aurais attendu demain, trop la flemme.",
+				"📱 Notification inutile : {userNameTag} est parti. Bref.",
+				"🥱 {userNameTag} n'avait plus de batterie sociale pour {boxName}. Je compatis.",
+				"😪 Adieu {userNameTag}. Ne t'attends pas à ce que je te cherche, j'ai déjà mal aux jambes rien que d'y penser.",
+				"💤 {userNameTag} s'est éclipsé de {boxName}. Cool, le groupe est plus calme maintenant.",
+				"🎮 Game over pour {userNameTag} dans {boxName}. Pas besoin de faire tout un drame.",
+				"🥱 {userNameTag} est parti. J'ai la flemme de comprendre pourquoi, bonne continuation."
 			];
 
-			// 25 phrases pour expulsion (KICK)
+			// 25 phrases pour expulsion / KICK (mode Seishiro Nagi)
 			const kickedQuotes = [
-				"Tu te fais virer de {boxName} à {time}h. Même expulsé, tu manques de classe, {userNameTag}.",
-				"On t'a jeté dehors comme tu le méritais. {userNameTag}, tu étais un poids mort.",
-				"Expulsé. La seule fin logique pour un incapable comme {userNameTag}.",
-				"{userNameTag} a été éjecté de {boxName}. C'est ce qui arrive quand on n'a aucun talent.",
-				"Le ménage a été fait : {userNameTag} est dehors. Retourne jouer dans la boue.",
-				"Tu pensais avoir ta place ici ? Quel manque de lucidité, {userNameTag}.",
-				"Expulsion méritée. {userNameTag} ne servait strictement à rien dans {boxName}.",
-				"On t'a montré la sortie. Ne remets plus jamais les pieds ici, {userNameTag}.",
-				"{userNameTag} vient de se faire sortir à {time}h ({session}). Tu fais de la peine.",
-				"Sortie de terrain definitiva pour {userNameTag}. Tu n'as jamais été au niveau.",
-				"Éliminé. Ton existence dans {boxName} n'était qu'une erreur de casting.",
-				"On t'a viré parce que ta présence seule faisait baisser le niveau du groupe.",
-				"{userNameTag} est hors-jeu. Définitivement.",
-				"Tu te croyais intouchable ? Te voilà jeté à la poubelle, {userNameTag}.",
-				"Un coup de pied aux fesses et au revoir. La seule tactique efficace contre {userNameTag}.",
-				"Jeté de {boxName} sans la moindre hésitation. Tu étais un obstacle.",
-				"Fin de partie pour {userNameTag}. Tu as été nul du début à la fin.",
-				"{userNameTag} s'est fait virer. Même en défense, tu n'aurais servi à rien.",
-				"On purge les éléments inutiles. {userNameTag} était en haut de la liste.",
-				"{userNameTag} expulsé. Va apprendre à jouer avant de repasser par là.",
-				"{userNameTag} a pris un carton rouge définitif dans {boxName}.",
-				"Même les ramasseurs de balles ont plus de valeur que toi, {userNameTag}. Dehors.",
-				"Expulsé à {time}h. Va pleurer ailleurs, {userNameTag}.",
-				"{boxName} se porte déjà mieux sans toi, {userNameTag}.",
-				"Tu as été balayé. Reprends ta vie d'amateur loin d'ici."
+				"😪 {userNameTag} s'est fait virer de {boxName} à {time}h. Quelle galère de devoir faire le ménage...",
+				"💤 On a sorti {userNameTag}. Quelqu'un a eu le courage de cliquer sur expulser, moi j'avais trop la flemme.",
+				"🎮 {userNameTag} a été kick de {boxName}. Dommage, mais j'ai pas l'énergie de le défendre.",
+				"🥱 Expulsion à {time}h ({session}) pour {userNameTag}. C'est fatiguant de voir autant d'agitation.",
+				"📱 {userNameTag} est dehors. Voilà, problème réglé sans que j'aie à bouger le petit doigt.",
+				"😪 Bye {userNameTag}. Te faire virer de {boxName}, c'était probablement le moyen le plus rapide de partir.",
+				"💤 {userNameTag} a été éjecté de {boxName}. Maintenant on peut retrouver un peu de calme ?",
+				"🥱 Quelqu'un a viré {userNameTag}... Tant mieux, il faisait trop de bruit.",
+				"🎮 {userNameTag} s'est pris un kick. Retourne te reposer ailleurs, {boxName} est en mode sieste.",
+				"😪 Dehors {userNameTag}. Faire un long message pour expliquer pourquoi t'es viré, c'est trop relou.",
+				"💤 {userNameTag} a été sorti de {boxName} à {time}h. Bref, je retourne sur mon téléphone.",
+				"📱 Oh, {userNameTag} s'est fait expulser. Reo m'aurait dit de réagir, mais j'ai la flemme.",
+				"🥱 Carton rouge pour {userNameTag}. Allez, c'est fini, passe à autre chose.",
+				"😪 {userNameTag} n'est plus là. Moins de drame dans {boxName}, plus de temps pour dormir.",
+				"💤 Expulsé. {userNameTag} a dû fatiguer les admins de {boxName}.",
+				"🎮 {userNameTag} s'est fait ban du terrain. C'est pas grave, le banc est confortable.",
+				"🥱 {userNameTag} a été viré à {time}h ({session}). Fin de la discussion, je suis crevé.",
+				"😪 On a dégagé {userNameTag} de {boxName}. Un souci en moins à gérer.",
+				"💤 {userNameTag} s'est fait sortir. N'essaie pas de revenir, ce serait trop d'efforts pour tout le monde.",
+				"📱 Alerte kick : {userNameTag} a quitté {boxName} de force. Ok, super.",
+				"🥱 {userNameTag} s'est fait éjecter. Rien que de regarder ça, ça m'épuise.",
+				"😪 Salut {userNameTag}. T'as réussi l'exploit de te faire virer de {boxName}, bravo pour l'effort.",
+				"💤 {userNameTag} est out. On garde le silence dans {boxName} maintenant, merci.",
+				"🎮 Kick propre et sans bavure pour {userNameTag}. J'aurais pas eu la patience de le faire moi-même.",
+				"🥱 {userNameTag} a été expulsé de {boxName}. Allez, bonne nuit."
 			];
 
 			const quotesPool = isSelfLeave ? selfLeaveQuotes : kickedQuotes;
 			const randomQuote = quotesPool[Math.floor(Math.random() * quotesPool.length)];
 
-			const headerEmoji = isSelfLeave ? "🥀" : "❌";
-			const endEmoji = isSelfLeave ? "🏃‍♂️" : "🥾";
+			const headerEmoji = isSelfLeave ? "💤" : "😪";
+			const endEmoji = isSelfLeave ? "🥱" : "🎮";
 
-			// Définition directe du message pour éviter les conflits de données résiduelles dans le thread
-			let leaveMessage = `━━━ ${headerEmoji} 𝗦𝗔𝗘 𝗜𝗧𝗢𝗦𝗛𝗜 ${headerEmoji} ━━━\n\n⚽ ${randomQuote}\n\n🕐 𝗛𝗲𝘂𝗿𝗲: {time}h ({session})\n📍 𝗧𝗲𝗿𝗿𝗮𝗶𝗻: {boxName} ${endEmoji}\n\n━━━━━━━━━━━━━━━━━━━━━━━`;
+			let leaveMessage = `━━━ ${headerEmoji} 𝗦𝗘𝗜𝗦𝗛𝗜𝗥𝗢 𝗡𝗔𝗚𝗜 ${headerEmoji} ━━━\n\n${randomQuote}\n\n🕐 𝗛𝗲𝘂𝗿𝗲: {time}h ({session})\n🎮 𝗚𝗿𝗼𝘂𝗽𝗲: {boxName} ${endEmoji}\n\n━━━━━━━━━━━━━━━━━━━━━━━━`;
 
 			const form = {
 				mentions: [{
