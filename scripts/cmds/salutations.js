@@ -3,57 +3,63 @@ const path = require("path");
 
 let moduleStatus = true;
 
-const responsesSae = [
-  "Tu me fais perdre mon temps. Parle seulement si c'est utile.",
-  "Qu'est-ce que tu me veux ? Sois bref et précis.",
-  "Encore une salutation inutile. Tu n'as rien de mieux à faire ?",
-  "Évite de m'adresser la parole si c'est pour dire des banalités.",
-  "Tu crois vraiment que j'ai le temps de te répondre un 'bonjour' ?",
-  "Médiocre. Même ta façon de saluer manque totalement de conviction.",
-  "Parle. Mais si ce que tu vas dire est stupide, je te bloque.",
-  "Tu viens encore polluer mon fil avec du bruit inutile ?",
-  "Je ne suis pas ton pote. Viens-en immédiatement au fait.",
-  "Tes salutations ne m'intéressent pas. Montre de la valeur ou tais-toi.",
-  "Un 'salut' de plus sans aucun fondement. Pitoyable.",
-  "Tu perds ton temps et tu gâches inutilement le mien.",
-  "Si c'est pour ne rien dire de pertinent, retourne t'entraîner.",
-  "Tu manques cruellement de vision, de précision et de talent.",
-  "Pourquoi tu insistes ? On n'a absolument rien à se dire.",
-  "Tu fais du bruit, pas du résultat.",
-  "Encore un être insignifiant qui cherche désespérément de l'attention.",
-  "Économise tes mots. Seuls les actes m'impressionnent.",
-  "Tu salues comme un amateur. Rien dans le regard, rien dans le ton.",
-  "Tu n'as toujours pas compris que tes politesses futiles m'agacent ?",
-  "Abrège. J'ai des choses infiniment plus sérieuses à gérer.",
-  "Si ta présence apportait quelque chose au groupe, ça se saurait.",
-  "Ne me regarde pas avec cette tête. Dis ce que tu veux ou dégage.",
-  "Tu es juste un figurant de plus sur le terrain.",
-  "Le niveau ici est désespérément bas... Même les 'salut' font de la peine.",
-  "Tu penses sérieusement que ton petit 'coucou' mérite une réponse ?",
-  "Rien de ce que tu vas dire après ça n'aura d'impact.",
-  "Encore là ? Tu n'as décidément aucun instinct.",
-  "Tu viens gratter de la considération ? Mauvaise adresse.",
-  "Sois direct ou disparais immédiatement de ma vue.",
-  "Inutile d'essayer de faire bonne impression, c'est déjà raté.",
-  "Tu manques de vitesse, de précision et de présence.",
-  "Tes mots sont aussi tièdes et fades que ton niveau.",
-  "Tu parles beaucoup trop. Agis plus.",
-  "J'ai failli ne même pas te calculer. Sois reconnaissant.",
-  "Ne confonds jamais ma présence ici avec de la sympathie.",
-  "Si tu n'as rien de brillant à proposer, passe ton chemin.",
-  "Tu fais de la peine à insister ainsi.",
-  "Ta simple présence abaisse le niveau global du chat.",
-  "Tu veux un autographe ou tu as un vrai sujet à aborder ?",
-  "Encore une tentative maladroite d'engager la conversation.",
-  "Tu es prévisible. Et la prédictibilité, c'est la pire des faiblesses.",
-  "Tu tournes en rond. Viens-en au fait avant que je me casse.",
-  "Tu m'ennuies déjà. Fais au moins un effort de créativité.",
-  "Ne viens pas pleurer si la réalité te blesse.",
-  "Tu es à des années-lumière du niveau requis.",
-  "J'attends toujours de voir un éclair de génie chez toi... Toujours rien.",
-  "Salut ? Non. Va travailler.",
-  "Tu gâches ton énergie dans des banalités de seconde zone.",
-  "Si c'est tout ce que tu avais à dire, la discussion est terminée."
+function formatNagi(text) {
+  return `💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰
+━━━━━━━━━━━━━━━━━━━━━━
+${text}`;
+}
+
+const responsesNagi = [
+  "😪 Oh, un salut... quelle flemme de répondre. Fais vite si t'as un truc à dire.",
+  "🥱 Il est quelle heure déjà... j'étais presque endormi. Salut, bref.",
+  "💤 Bonjour... enfin, bonjour pour toi, moi je viens juste de fermer les yeux.",
+  "🎮 J'étais en pleine partie... salut, mais fais pas trop de bruit.",
+  "😪 Dire bonjour ça demande déjà trop d'énergie. Va à l'essentiel.",
+  "🥱 Salut... j'ai même pas la force de lever la tête de mon coussin.",
+  "💤 Encore un 'salut'... ok, salut. Maintenant laisse-moi tranquille.",
+  "📱 Je regardais mon écran tranquillement... salut, mais me demande pas de courir.",
+  "😪 T'as de l'énergie à revendre pour saluer comme ça... moi j'en ai zéro.",
+  "🥱 Salut... si c'est pour un long discours, j'ai la flemme d'écouter.",
+  "💤 Bref, salut. Je retourne sur ma sieste.",
+  "🎮 Yo... fais comme si j'avais mis de l'enthousiasme, j'ai pas la force.",
+  "😪 Tu me réveilles pour un 'coucou' ? Sérieux... salut quand même.",
+  "🥱 Salut. Parler c'est fatiguant, alors sois rapide.",
+  "💤 Reo m'aurait dit de répondre poliment... voilà, salut. Content ?",
+  "📱 Oh, t'es là. Cool. Salut... je finis mon niveau.",
+  "😪 Encore une notification... ah, c'est juste un salut. Bonjour.",
+  "🥱 Salut. Si t'as besoin d'un truc, j'espère que ça demande pas trop d'efforts.",
+  "💤 *Bâille*... salut. C'est épuisant d'exister aujourd'hui.",
+  "🎮 Hey... j'ai la flemme de faire une grande phrase, alors juste : salut.",
+  "😪 Tu salues tout le monde comme ça ? Ça me fatigue rien que de lire.",
+  "🥱 Salut. Garde ton énergie, t'en auras besoin, moi je dors.",
+  "💤 Bonsoir ou bonjour, j'ai plus la notion du temps... salut.",
+  "📱 Salut... j'ai presque plus de batterie, fais court.",
+  "😪 Ok, salut. Voilà, j'ai fait mon quota de politesse pour la journée.",
+  "🥱 Un 'wsh' de plus... bon, wsh. Je retourne me coucher.",
+  "💤 Salut... si tu veux discuter, faudra attendre que j'aie la force.",
+  "🎮 Coucou... enfin, non, j'ai pas le niveau d'énergie pour 'coucou'. Salut.",
+  "😪 Tu me parles à moi ? J'avais même pas envie de bouger un muscle... salut.",
+  "🥱 Salut. Les banalités c'est vraiment trop lourd à porter.",
+  "💤 Encore là... salut. Pas besoin de faire compliqué.",
+  "📱 Salut. Laisse-moi juste finir ce que je fais pas.",
+  "😪 Trop la flemme de te faire un accueil de ouf... salut, voilà.",
+  "🥱 Salut... t'as l'air motivé, ça m'épuise d'avance.",
+  "💤 Bon, salut. Fais pas de bruit, le groupe est calme.",
+  "🎮 Yo... j'ai mis 10 secondes à me décider à taper ça. Salut.",
+  "😪 Salut. Si c'est urgent, tant pis, j'ai la flemme de me presser.",
+  "🥱 T'as dit bonjour... ok, bonjour. On peut passer à autre chose ?",
+  "💤 Salut... je suis en mode économie d'énergie, sois bref.",
+  "📱 Hey, salut. C'est déjà trop d'effort pour aujourd'hui.",
+  "😪 Salut. Ne t'attends pas à ce que je me lève pour toi.",
+  "🥱 Encore un message... salut. Bref.",
+  "💤 Salut... j'ai envie de dormir, mais bon, te voilà.",
+  "🎮 Salut. Passe-moi juste la manette imaginaire et tais-toi un peu.",
+  "😪 Bonjour... *soupir*... voilà, c'est dit.",
+  "🥱 Salut. Si t'as rien d'intéressant, je décroche.",
+  "💤 Ok, salut. Je retourne dans mon coin.",
+  "📱 Salut... même dire 'salut' ça me tire sur les épaules.",
+  "😪 T'es encore là ? Bon, salut alors.",
+  "🥱 Salut. C'est bon, j'ai répondu, je peux dormir maintenant ?"
 ];
 
 module.exports = {
@@ -62,7 +68,7 @@ module.exports = {
     aliases: ["salut", "yo", "bonjour", "cc", "wsh", "hey"],
     version: "1.0",
     author: "ᴄʀɪᴍsᴏɴ 🥷🪽",
-    description: "Réponse froide style Sae Itoshi aux salutations.",
+    description: "Réponse nonchalante style Seishiro Nagi aux salutations.",
     category: "system",
     role: 0
   },
@@ -71,13 +77,13 @@ module.exports = {
     const state = args[0]?.toLowerCase();
     if (state === "on") {
       moduleStatus = true;
-      return message.reply("🟢 Mode salutations activé.");
+      return message.reply(formatNagi("😪 Mode salutations activé... ok, je vais répondre quand j'aurai la force."));
     }
     if (state === "off") {
       moduleStatus = false;
-      return message.reply("🔴 Mode salutations désactivé.");
+      return message.reply(formatNagi("💤 Mode salutations coupé... parfait, plus besoin de dire bonjour."));
     }
-    return message.reply(`📊 Statut : ${moduleStatus ? "ACTIVÉ 🟢" : "DÉSACTIVÉ 🔴"}\nUsage: salutations [on/off]`);
+    return message.reply(formatNagi(`🥱 Statut : ${moduleStatus ? "ACTIVÉ 😪" : "DÉSACTIVÉ 💤"}\nUsage: salutations [on/off]`));
   },
 
   onChat: async function ({ message, event, api }) {
@@ -87,17 +93,18 @@ module.exports = {
     const isGreeting = /\b(salut|bonjour|coucou|cc|hey|hello|yo|wsh|slt)\b/i.test(text);
 
     if (isGreeting) {
-      const randomMsg = responsesSae[Math.floor(Math.random() * responsesSae.length)];
+      const rawMsg = responsesNagi[Math.floor(Math.random() * responsesNagi.length)];
+      const formattedMsg = formatNagi(rawMsg);
       const randomIndex = Math.floor(Math.random() * 10) + 1;
       const imgPath = path.join(__dirname, "brayanImg", `kiyo${randomIndex}.jpg`);
 
       if (fs.existsSync(imgPath)) {
         return message.reply({
-          body: randomMsg,
+          body: formattedMsg,
           attachment: fs.createReadStream(imgPath)
         });
       }
-      return message.reply(randomMsg);
+      return message.reply(formattedMsg);
     }
   }
 };
