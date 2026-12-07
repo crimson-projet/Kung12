@@ -1,102 +1,95 @@
 const fs = require("fs-extra");
-const axios = require("axios");
 const { utils } = global;
 
 const spamTracker = new Map();
 
-const saeImages = [
-	"https://i.ibb.co/SwQt62Nj/496512273-1204951088032522-2615432667809170938-n-jpg-stp-dst-jpg-s480x480-tt6-nc-cat-103-ccb-1-7-n.jpg",
-	"https://i.ibb.co/NdXQTtdQ/582177743-1422681209863991-3938323416121779783-n-jpg-stp-dst-jpg-s480x480-tt6-nc-cat-101-ccb-1-7-n.jpg",
-	"https://i.ibb.co/DD4Q8Sfv/714223136-4515716092015557-389525099031517-n-jpg-stp-dst-jpg-s480x480-tt6-nc-cat-109-ccb-1-7-nc-si.jpg",
-	"https://i.ibb.co/pjgtmM6n/737401343-1735081627832639-6476078146213765327-n-jpg-stp-dst-jpg-s480x480-tt6-nc-cat-107-ccb-1-7-n.jpg",
-	"https://i.ibb.co/gFDdVfhG/520142159-1416962302684681-3100311594614701165-n-jpg-stp-dst-jpg-p480x480-tt6-nc-cat-109-ccb-1-7-n.jpg"
+// 25 phrases pour la première demande de préfixe (mode Nagi)
+const normalNagiReplies = [
+	"😪 Regarde juste là, %1... j'ai la flemme de te l'expliquer deux fois :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4. Maintenant laisse-moi dormir.",
+	"🥱 Tu veux le préfixe, %1 ? Tiens, ça m'épuise de taper tout ça :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 Sérieux %1, tu pouvais pas regarder plus haut ? Bref :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4. C'est bon, je retourne sur mon jeu.",
+	"📱 Tiens %1, note-le quelque part, j'aurai pas la force de le redire :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"😪 Encore une question... Voilà les infos, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🥱 %1, tu me fais bouger les doigts pour rien. Tiens :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 Pff... Tiens ton préfixe, %1. Faire un effort pour chercher c'est trop dur ?\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🎮 J'étais en pleine partie, %1... Voilà :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"😪 Tu demandes le préfixe alors que c'est tout simple, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🥱 C'est la dernière fois que je réponds aussi vite, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 Réveille-toi un peu, %1. Voilà ce que tu cherches :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"📱 %1, regarde l'écran deux secondes et retiens :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4. Trop fatiguant.",
+	"😪 Reo m'a dit qu'il fallait aider les gens, alors tiens, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🥱 Voilà les infos, %1. Me dis pas que t'as déjà oublié :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 M'obliger à répondre pour ça, %1... quelle galère :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🎮 T'as zéro énergie pour chercher par toi-même, %1. Moi non plus, alors lis vite :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"😪 Service minimum accordé, %1. Lis et débrouille-toi :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🥱 %1, voilà de quoi lancer tes commandes sans me déranger :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 Tiens %1. C'est fatiguant d'être un bot...\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"📱 C'est la base, %1, même en dormant je le sais :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"😪 Tu me réveilles juste pour ça, %1 ? Sérieux...\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🥱 Lève un peu les yeux, %1, tout est là :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"💤 Voilà la config, %1. N'espère pas un long discours, j'ai la flemme :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"🎮 %1, retiens ça une bonne fois pour toutes :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4.",
+	"😪 Fin de la pause... Tiens, %1, et laisse-moi tranquille :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot : %4."
 ];
 
-// 25 phrases pour la première demande de préfixe (mode Sae)
-const normalSaeReplies = [
-	"Ouvre tes yeux, %1. L'information est là, ne me fais pas perdre mon temps inutilement :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4. Maintenant, retiens-le et travaille ta vision du jeu.",
-	"Tu as besoin qu'on te guide par la main, %1 ? Voici le préfixe, tâche de ne pas l'oublier :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Incapable de trouver un simple préfixe par toi-même, %1 ? Analyse ça :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4. Ne me sollicite plus pour des futilités.",
-	"Regarde attentivement %1, je ne le répéterai pas deux fois :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4. Utilise tes neurones la prochaine fois.",
-	"Encore un effort d'attention %1. Voici les données basiques :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"%1, ton manque d'observation est affligeant. Voici les paramètres actuels :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Même un amateur aurait déjà trouvé ça, %1. Bref, lis :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Ne me fais pas perdre mon rythme avec ces questions tièdes, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Tu demandes le préfixe parce que tu es incapable d'anticiper, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"C'est la dernière fois que je te prémâche le travail, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Analyse la situation avant de parler, %1. Voilà tes repères :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"%1, concentre-toi deux secondes sur l'écran :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4. Retiens-le bien.",
-	"Tes passes sont aussi approximatives que ta recherche de commande, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Voici les faits, %1. Ne viens pas me dire que tu n'as pas vu :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Un joueur de première classe n'aurait pas posé la question, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Tu manques cruellement de réactivité %1. Note ça quelque part :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Perte de temps minimale accordée, %1. Lis et applique :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"%1, assure-toi d'exécuter tes commandes correctement maintenant :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Voilà ce que tu cherches, %1. Arrête de tâtonner dans le vide :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"C'est la base du terrain, %1. Apprends à lire les données :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Tu devrais avoir honte de me déranger pour ça, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Lève la tête et regarde le tableau d'affichage, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Voici la configuration, %1. N'espère pas que je sois plus clément la prochaine fois :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"%1, si tu veux exister dans ce chat, commence par retenir ça :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4.",
-	"Fin du briefing pour les tièdes. Imprime bien ça, %1 :\n➥ 🌐 Global : %2\n➥ 💬 Ce groupe : %3\nBot actif : %4."
+// 50 phrases anti-spam (mode Nagi)
+const nagiReplies = [
+	"😪 %1, tu le fais exprès ou t'as la mémoire d'un poisson rouge ? Je viens de te le donner... j'ai trop la flemme de répéter.",
+	"🥱 Encore toi, %1 ? Arrête de spammer, ça me fatigue rien que de voir les notifications.",
+	"💤 %1, répéter le même mot en boucle ça demande trop d'énergie. Regarde juste au-dessus et dors.",
+	"📱 T'as besoin que je te le dise combien de fois, %1 ? Lis le message d'avant, j'ai pas la force.",
+	"😪 Incapable de retenir un seul caractère, %1... C'est épuisant de te parler.",
+	"🥱 %1, ne me force pas à gaspiller ma batterie pour tes spams inutiles.",
+	"💤 C'est censé être drôle, %1 ? Moi ça me donne juste envie de faire une sieste.",
+	"🎮 %1, tu spammes parce que t'as rien à faire ? Joue à un jeu plutôt, laisse-moi tranquille.",
+	"😪 T'as le cerveau en mode économie d'énergie ou quoi, %1 ? Lis plus haut.",
+	"🥱 %1, pose ton téléphone deux minutes si c'est pour écrire la même chose en boucle.",
+	"💤 Même en dormant j'aurais déjà compris, %1. Tu fais quoi là ?",
+	"📱 Encore, %1 ? Ta présence dans mes notifs est déjà une corvée, n'en rajoute pas.",
+	"😪 C'est bien %1, continue... moi je réponds plus après ça, trop relou.",
+	"🥱 %1, t'as vraiment trop d'énergie à perdre pour taper 'prefix' autant de fois.",
+	"💤 Le préfixe n'a pas changé depuis 5 secondes, %1. Lève les yeux.",
+	"🎮 Je suis pas là pour faire la répétition générale, %1. Débrouille-toi avec le message au-dessus.",
+	"😪 %1, tu crois vraiment que le préfixe va changer si tu spammes ? Quelle flemme...",
+	"🥱 Zéro effort de lecture, %1. Tout est écrit juste au-dessus de ton message.",
+	"💤 Garde ton énergie pour respirer, %1, arrête de spammer.",
+	"📱 C'est fatigant à ce stade, %1. Arrête de faire vibrer le chat pour rien.",
+	"😪 %1, tu me donnes mal à la tête avec tes répétitions.",
+	"🥱 Je t'ai déjà répondu, %1. Si t'as la flemme de scroller, moi j'ai la flemme de t'aider.",
+	"💤 Tu cherches quoi, %1 ? Parce que si c'est une discussion, j'ai pas le temps, je dors.",
+	"🎮 Tes spams sont aussi lents que Reo quand il m'explique une tactique, %1.",
+	"😪 %1, tu penses vraiment que je vais te le réécrire gentiment ? Non, trop dur.",
+	"🥱 Regarde l'historique du chat au lieu de me fatiguer, %1.",
+	"💤 T'as aucune patience, %1. Remonte d'un message, c'est pas si loin.",
+	"📱 Encore un effort %1 et je me mets en mode avion.",
+	"😪 Ton insistance m'épuise, %1. Le préfixe est toujours le même.",
+	"🥱 %1, tu perds ton temps, et pire encore, tu me fais perdre mon temps de sieste.",
+	"💤 Incapable de retenir un truc aussi court, %1... C'est triste.",
+	"🎮 %1, tu fais exprès ou ton écran est cassé ?",
+	"😪 Sérieusement %1 ? Tu comptes faire ça toute la journée ? Moi je décroche.",
+	"🥱 Rien que de te voir spammer, ça me donne envie de bâiller, %1.",
+	"💤 Fais un petit effort pour lire ce qui est déjà écrit, %1. Juste un tout petit.",
+	"📱 Chaque 'prefix' que tu envoies me retire 1% de batterie sociale, %1.",
+	"😪 %1, y a rien de nouveau. Lève les yeux et lis.",
+	"🥱 Tu t'enfonces, %1. Arrête de taper 'prefix' et va te reposer.",
+	"💤 %1, tu veux que je te fasse un dessin ? Parce que j'ai clairement pas la force.",
+	"🎮 Inutile de forcer %1, je ne le réécrirai pas.",
+	"😪 Si tu mettais autant d'énergie à lire qu'à spammer, %1, on gagnerait du temps.",
+	"🥱 %1, t'es juste un générateur de notifications inutiles là.",
+	"💤 Encore la même chose, %1... Quelle monotonie.",
+	"📱 Je t'ai déjà donné l'info, %1. Fais l'effort de bouger ton pouce vers le haut.",
+	"😪 Répéter sans lire, c'est vraiment trop fatiguant à regarder, %1.",
+	"🥱 %1, tu fatigues tout le monde. Passe à autre chose.",
+	"💤 Ton niveau d'attention est à plat, %1, exactement comme ma batterie.",
+	"🎮 %1, tu spammes 'prefix' parce que t'as oublié comment on joue ?",
+	"😪 Chut %1... et regarde le message juste au-dessus.",
+	"🥱 J'abandonne avec toi, %1. Démerde-toi avec ce qu'il y a plus haut, je vais dormir."
 ];
 
-// 50 phrases anti-spam
-const saeReplies = [
-	"%1, tu souffres d'amnésie ou ton cerveau manque juste d'irrigation ? Je viens de te le donner. N'attend aucun talent d'un type médiocre comme toi.",
-	"Encore, %1 ? Arrête de me faire perdre mon temps avec tes spams inutiles, tiède.",
-	"%1, répéter la même chose en boucle ne comblera pas ton manque de niveau. Regarde le message au-dessus et tais-toi.",
-	"T'as besoin qu'on te prémâche l'information combien de fois, %1 ? Tu es désespérant.",
-	"Incapable d'imprimer une donnée aussi basique, %1... Le niveau zéro de la réflexion.",
-	"%1, ne me force pas à gaspiller mon énergie pour tes caprices de débutant.",
-	"C'est censé être drôle, %1 ? Ton manque d'efficacité me donne la nausée.",
-	"%1, tu spams parce que c'est la seule façon pour toi d'exister dans cette conversation ?",
-	"T'as le cerveau aussi lent que ta vision du jeu, %1. Lis le message plus haut.",
-	"%1, garde tes doigts loin de ton écran si c'est pour sortir des inepties pareilles.",
-	"Même un pnj de fond aurait déjà assimilé l'information, %1. Tu fais quoi là ?",
-	"Encore toi, %1 ? Ta présence est déjà une perte de temps, alors arrête d'aggraver ton cas.",
-	"C'est bien %1, continue de prouver à tout le monde que tu ne sais pas lire.",
-	"%1, tu manques cruellement de technique, même pour taper un simple mot sur ton clavier.",
-	"Ton insistance ne masque pas ton incompétence, %1. Le préfixe est juste au-dessus.",
-	"Je ne suis pas là pour faire du baby-sitting avec des joueurs de seconde zone comme toi, %1.",
-	"%1, tu crois que je vais changer le préfixe juste parce que tu répètes le même mot comme un robot ?",
-	"Aucune vision, aucun timing, %1. Ton spam est aussi prévisible que tes mouvements.",
-	"Tu devrais utiliser cette énergie pour apprendre à te servir de tes yeux, %1.",
-	"C'est gênant à ce stade, %1. Arrête de te donner en spectacle.",
-	"%1, tu es le genre de poids mort qui ralentit toute l'équipe.",
-	"Je t'ai déjà répondu, %1. Si ton cerveau a du mal à faire le lien, ce n'est plus mon problème.",
-	"Tu cherches mon attention, %1 ? Tu n'as pas le niveau pour ça.",
-	"Tes tentatives de spam sont aussi pathétiques que ton niveau de jeu, %1.",
-	"%1, tu penses vraiment que c'est en insistant que tu vas devenir intéressant ?",
-	"Regarde l'historique du chat au lieu d'agir comme un incapable, %1.",
-	"Tu n'as aucune discipline, %1. C'est pour ça que tu resteras toujours en bas du classement.",
-	"Encore un effort %1 et tu atteindras le niveau d'un bot mal codé. Quoique, non.",
-	"Ton manque de précision me fatigue, %1. Le préfixe n'a pas bougé depuis 5 secondes.",
-	"%1, tu perds ton temps, tu me fais perdre le mien. Disparais.",
-	"Incapable de retenir une information de 3 caractères, %1... C'est consternant.",
-	"%1, tu fais exprès d'être aussi tiède ou c'est naturel chez toi ?",
-	"Sérieusement %1 ? Tu comptes faire ça toute la journée au lieu de te rendre utile ?",
-	"Même sur un terrain, un type comme toi finirait sur le banc en deux minutes, %1.",
-	"Ta persévérance est déplacée, %1. Utilise-la plutôt pour apprendre à lire.",
-	"Chaque message que tu envoies réduit le niveau global de ce groupe, %1.",
-	"%1, tu n'apportes rien d'intéressant. Lève les yeux et lis.",
-	"Tu t'enfonces, %1. Arrête de taper 'prefix' et va bosser ta vision.",
-	"%1, tu veux un dessin ou tu vas enfin décider de faire fonctionner tes neurones ?",
-	"Inutile de forcer %1, tu resteras un figurant sans impact.",
-	"Si tu mettais autant d'ardeur à réfléchir qu'à spanner, %1, tu ferais peut-être illusion.",
-	"%1, tu es la définition même du bruit parasite.",
-	"Encore une preuve que tu n'as aucun contrôle sur ce que tu fais, %1.",
-	"Je t'ai déjà donné l'information, %1. Fais un effort pour l'analyser.",
-	"La répétition sans progrès, c'est la marque des médiocres, %1.",
-	"%1, tu fatigues tout le monde. Passe à autre chose.",
-	"Ton niveau d'attention est à l'image de ton talent, %1 : inexistant.",
-	"%1, tu spams 'prefix' parce que tu n'as rien d'autre d'intelligent à dire ?",
-	"Ferme-la %1, et regarde ce qui me précède.",
-	"Je ne te répéterai plus jamais rien, %1. Démerde-toi avec ce qu'il y a plus haut."
-];
-
-function boxify(text, title = "SAE ITOSHI") {
-	return `╭━━━ silent ⚽ ${title} 〙━━━╮\n┃\n┃ ${text.split('\n').join('\n┃ ')}\n┃\n╰━━━━━━━━━━━━━━━━━━━━╯`;
+function formatNagi(text) {
+	return `💤 𝑺𝑬𝑰𝑺𝑯𝑰𝑹𝑶 𝑵𝑨𝑮𝑰
+━━━━━━━━━━━━━━━━━━━━━━
+${text}`;
 }
 
 module.exports = {
@@ -133,12 +126,12 @@ module.exports = {
 			successThisThread: "Changed prefix in your box chat to: %1"
 		},
 		fr: {
-			reset: "Préfixe réinitialisé : %1",
-			onlyAdmin: "Seul un admin bot peut changer le préfixe du système.",
-			confirmGlobal: "Réagissez à ce message pour confirmer le changement global.",
-			confirmThisThread: "Réagissez à ce message pour confirmer le changement dans ce groupe.",
-			successGlobal: "Préfixe système changé en : %1",
-			successThisThread: "Préfixe du groupe changé en : %1"
+			reset: "😪 Préfixe réinitialisé : %1... voilà, c'est fait.",
+			onlyAdmin: "🥱 Seul un admin bot peut toucher au préfixe système, j'ai pas la force de discuter.",
+			confirmGlobal: "💤 Réagis à ce message pour confirmer le changement global (fais vite, j'ai la flemme).",
+			confirmThisThread: "💤 Réagis à ce message pour confirmer le changement dans ce groupe.",
+			successGlobal: "😪 Préfixe système changé en : %1",
+			successThisThread: "😪 Préfixe du groupe changé en : %1"
 		}
 	},
 
@@ -191,54 +184,32 @@ module.exports = {
 			const key = `${event.threadID}_${userId}`;
 			const userName = await usersData.getName(userId);
 
-			// Récupération dynamique du nom réel du bot depuis la config globale
-			const realBotName = global.GoatBot.config.nickNameBot || global.GoatBot.config.nameBot || "SAE BOT";
+			const realBotName = global.GoatBot.config.nickNameBot || global.GoatBot.config.nameBot || "NAGI BOT";
 
 			// Cas : SPAM
 			if (spamTracker.has(key)) {
-				const randomTemplate = saeReplies[Math.floor(Math.random() * saeReplies.length)];
+				const randomTemplate = nagiReplies[Math.floor(Math.random() * nagiReplies.length)];
 				const rawReply = randomTemplate.replace(/%1/g, userName);
-				const formattedReply = boxify(rawReply, "SAE ITOSHI");
-				const randomImgUrl = saeImages[Math.floor(Math.random() * saeImages.length)];
-
-				try {
-					const imgStream = (await axios.get(randomImgUrl, { responseType: "stream" })).data;
-					return message.reply({
-						body: formattedReply,
-						attachment: imgStream
-					});
-				} catch (e) {
-					return message.reply(formattedReply);
-				}
+				return message.reply(formatNagi(rawReply));
 			}
 
 			// Tracker activé pour 30s
 			spamTracker.set(key, true);
 			setTimeout(() => spamTracker.delete(key), 30000);
 
-			// Cas : PREMIÈRE DEMANDE (Sélection aléatoire parmi les 25 phrases)
+			// Cas : PREMIÈRE DEMANDE
 			const globalPrefix = global.GoatBot.config.prefix || "/";
 			const threadPrefix = utils.getPrefix(event.threadID) || globalPrefix;
 
-			const randomNormalTemplate = normalSaeReplies[Math.floor(Math.random() * normalSaeReplies.length)];
+			const randomNormalTemplate = normalNagiReplies[Math.floor(Math.random() * normalNagiReplies.length)];
 			
-			// Remplacement dynamique des variables : %1 = Nom User, %2 = Global, %3 = Thread, %4 = Vrai Nom du Bot
 			const rawPrefixMsg = randomNormalTemplate
 				.replace(/%1/g, userName)
 				.replace(/%2/g, globalPrefix)
 				.replace(/%3/g, threadPrefix)
 				.replace(/%4/g, realBotName);
 
-			const randomImgUrl = saeImages[Math.floor(Math.random() * saeImages.length)];
-			try {
-				const imgStream = (await axios.get(randomImgUrl, { responseType: "stream" })).data;
-				return message.reply({
-					body: boxify(rawPrefixMsg, "INFO PREFIX"),
-					attachment: imgStream
-				});
-			} catch (e) {
-				return message.reply(boxify(rawPrefixMsg, "INFO PREFIX"));
-			}
+			return message.reply(formatNagi(rawPrefixMsg));
 		}
 	}
 };
