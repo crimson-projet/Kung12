@@ -12,7 +12,7 @@
   "antiInbox": false,
   "language": "fr",
   "notesLanguage": "change to your language with ISO 639-1 code, available languages: vi (Vietnamese), en (English)",
-  "nickNameBot": " ⌬ NAGI・AI ❄️",
+  "nickNameBot": "ミ  🧡 🅢𝗔𝗘 ☘️ 🅑𝗢𝗧 🖇️(⁠⌐⁠■⁠-⁠■⁠)",
   "prefix": "∆",
   "noPrefix": true,
   "noPrefixNotes": "When true, Bot Admins (role 2) and Developers (role 4) can run commands without the prefix",
@@ -21,17 +21,17 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61597040247457",
     "61570485724919",
     "61596092882423",
+    ""
   ],
   "premiumUsers": [
-    "61597040247457",
+    "61594127422186",
     "",
     ""
   ],
   "devUsers": [
-    "61597040247457",
+    "61594127422186",
     "",
     ""
   ],
@@ -40,7 +40,7 @@
   "whiteListMode": {
     "enable": false,
     "whiteListIds": [
-      "61597040247457",
+      "61594127422186",
       "",
       ""
     ],
